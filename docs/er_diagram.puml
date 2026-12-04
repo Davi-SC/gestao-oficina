@@ -10,77 +10,71 @@ class Empresa {
     -string senha
 }
 
-class Orcamento{
+class Cliente {
     -int id <<PK>>
-    -Date data
-    -int id_ativo <<FK>>
-    -string status_orcamento 
     -int id_empresa <<FK>>
+    -string nome
+    -string email
+    -string telefone
+    -string endereco
+}
+
+class Modelo_Orcamento {
+    -int id <<PK>>
+    -int id_empresa <<FK>>
+    -string nome
+    -string estrutura
+    -string texto_padrao
+    -bool permite_renegociacao
+}
+
+class Orcamento {
+    -int id <<PK>>
+    -int id_empresa <<FK>>
+    -int id_cliente <<FK>>
+    -int id_modelo_orcamento <<FK>>
+    -Date data
+    -string ativo_descricao
+    -string status_orcamento
     -int valor_total_cents
     -bool permite_renegociacao
     -string token_acesso
 }
 
-class Ativo{
-    -int id <<PK>>
-    -int id_cliente <<FK>>
-    -string descricao
-    -string observacao
-}
-
-class Cliente{
-    -int id <<PK>>
-    -string nome
-    -string email
-    -string telefone
-    -string endereco
-    -int id_empresa <<FK>>
-}
-
-class Renegociacao{
-    -int id <<PK>>
-    -Date data
-    -int id_cliente <<FK>>
-    -string descricao
-    -string observacao
-    -int id_orcamento <<FK>>
-}
-' Os itens do orçamento são digitados na hora, sem catalogo
-class Item_Orcamento{ 
+class Item_Orcamento {
     -int id <<PK>>
     -int id_orcamento <<FK>>
+    -string descricao
+    -string observacao
     -int quantidade
     -int valor_unitario_cents
+}
+
+class Renegociacao {
+    -int id <<PK>>
+    -int id_orcamento <<FK>>
+    -int id_cliente <<FK>>
+    -Date data
     -string descricao
     -string observacao
 }
 
-class Modelo_Orcamento{
+class Historico_Orcamento {
     -int id <<PK>>
-    -string nome
-    -string estrutura
-    -string texto_padrao
-}
-
-class Historico_Orcamento{
-    -int id <<PK>>
-    -Date data
     -int id_orcamento <<FK>>
+    -Date data
     -string tipo_evento
     -string descricao
     -string snapshot_orcamento
-
 }
 
-
-Empresa "1" ||--o{ Orcamento : gerencia
-Ativo "1" ||--o{ Orcamento : pertence
-Orcamento "1" ||--o{ Renegociacao : possui
-Orcamento "1" --o{ Item_Orcamento : possui
-Cliente "1" ||--o{ Orcamento : solicitado_por
-Cliente "1" ||--o{ Ativo : possui
 Empresa "1" ||--o{ Cliente : atende
-
-
+Empresa "1" ||--o{ Modelo_Orcamento : cria
+Empresa "1" ||--o{ Orcamento : gerencia
+Cliente "1" ||--o{ Orcamento : solicita
+Modelo_Orcamento "1" ||--o{ Orcamento : baseia
+Orcamento "1" ||--o{ Item_Orcamento : possui
+Orcamento "1" ||--o{ Renegociacao : recebe
+Orcamento "1" ||--o{ Historico_Orcamento : registra
 
 @enduml

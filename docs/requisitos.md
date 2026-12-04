@@ -22,6 +22,4 @@ O orçamento será feito a partir de um formulário na página da empresa, onde 
 
 # Funcionamento das negociações
 
-O cliente poderá selecionar a parte do orçamento que quer negociar/questionar. Por exemplo, poderá selecionar uma peça que a empresa colocou e dizer que não quer colocar a peça ou que ja tem a peça comprada e a empresa não precisa cobrar por ela.
-
-Outro exemplo, é ele pode recusar um serviço ou serviço e peça juntos.
+Quando o orçamento permitir renegociação, o cliente poderá abrir o link e enviar um questionamento ou contraproposta sobre o orçamento como um todo (ex.: pedir desconto, ajustar valor ou questionar o escopo geral). A empresa visualiza no histórico, pode editar o orçamento e reenviar para nova avaliação do cliente.
