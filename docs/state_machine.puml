@@ -1,0 +1,20 @@
+@startuml orcamento_state_machine
+scale 2
+
+[*] --> Orcamento_Em_Aberto : Criei
+
+state Orcamento_Em_Aberto {
+    [*] --> Orcamento_Aguardando_Aprovacao
+    Orcamento_Aguardando_Aprovacao --> Orcamento_Aprovado : Cliente aprovou
+    Orcamento_Aguardando_Aprovacao --> Orcamento_Renegociacao_Solicitada : Cliente solicitou
+}
+
+Renegociacao_Solicitada --> Orcamento_Aguardando_Aprovacao : Empresa renegociou
+Renegociacao_Solicitada --> Orcamento_Finalizado : Empresa Aceitou Renegociacao
+Renegociacao_Solicitada --> Orcamento_Cancelado : Cliente recusou
+
+Orcamento_Aprovado --> Orcamento_Cancelado : Cliente cancelou
+Orcamento_Aprovado --> Orcamento_Em_Execucao : Cliente aprovou
+Orcamento_Em_Execucao --> Orcamento_Finalizado : Execucao Concluida
+
+@enduml

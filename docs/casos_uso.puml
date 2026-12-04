@@ -1,0 +1,41 @@
+@startuml usecase_orcamentos
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Cliente" as C
+actor "Empresa" as E
+
+package "Empresa" {
+    [Criar Orçamento] as UC1
+    [Gerar Link do Orçamento] as UC2
+    [Receber Notificação (aprovado/negado/questionado)] as UC3
+    [Finalizar Orçamento] as UC4
+    [Editar Orçamento] as UC5
+    [Visualizar Histórico de Negociações] as UC6
+}
+
+package "Cliente" { 
+    [Visualizar Orçamento] as UC7
+    [Aprovar Orçamento] as UC8
+    [Recusar Orçamento] as UC9
+    [Questionar/Negociar Orçamento] as UC10
+    [Recebe notificação (alteração, aprovação ou negação do questionamento)] as UC11
+}
+
+E -> UC1
+UC1 --> UC2
+UC2 --> UC3
+UC3 -> UC5 : <<extend>>
+UC3 -> UC4 : <<extend>>
+UC3 -> UC6 : <<extend>>
+
+C -> UC7
+UC7 -> UC8 : <<extend>>
+UC7 -> UC9 : <<extend>>
+UC7 -> UC10 : <<extend>>
+UC10 -> UC11 : <<include>>
+UC11 -> UC8 : <<extend>>
+UC11 -> UC9 : <<extend>>
+
+
+@enduml

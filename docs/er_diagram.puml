@@ -1,0 +1,84 @@
+@startuml er_orcamento
+
+class Empresa {
+    -int id <<PK>>
+    -string nome
+    -string cnpj
+    -string email
+    -string telefone
+    -string endereco
+    -string senha
+}
+
+class Orcamento{
+    -int id <<PK>>
+    -Date data
+    -int id_ativo <<FK>>
+    -string status_orcamento 
+    -int id_empresa <<FK>>
+    -int valor_total
+    -bool permite_renegociacao
+    -string token_acesso
+}
+
+class Ativo{
+    -int id <<PK>>
+    -int id_cliente <<FK>>
+    -string descricao
+    -string observacao
+}
+
+class Cliente{
+    -int id <<PK>>
+    -string nome
+    -string email
+    -string telefone
+    -string endereco
+    -int id_empresa <<FK>>
+}
+
+class Renegociacao{
+    -int id <<PK>>
+    -Date data
+    -int id_cliente <<FK>>
+    -string descricao
+    -string observacao
+    -int id_orcamento <<FK>>
+}
+' Os itens do orçamento são digitados na hora, sem catalogo
+class Item_Orcamento{ 
+    -int id <<PK>>
+    -int id_orcamento <<FK>>
+    -int quantidade
+    -int valor_unitario
+    -string descricao
+    -string observacao
+}
+
+class Modelo_Orcamento{
+    -int id <<PK>>
+    -string nome
+    -string estrutura
+    -string texto_padrao
+}
+
+class Historico_Orcamento{
+    -int id <<PK>>
+    -Date data
+    -int id_orcamento <<FK>>
+    -string tipo_evento
+    -string descricao
+    -orcamento snapshot_orcamento
+
+}
+
+
+Empresa "1" ||--o{ Orcamento : gerencia
+Ativo "1" ||--o{ Orcamento : pertence
+Renegociacao "1" -- "1" Orcamento : gera
+Orcamento "1" --o{ Item_Orcamento : possui
+Cliente "1" ||--o{ Orcamento : solicitado_por
+
+
+
+@enduml
