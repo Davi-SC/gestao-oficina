@@ -1,21 +1,16 @@
 @startuml orcamento_state_machine
 scale 2
 
-[*] --> Orcamento_Em_Aberto : Criei
 
-state Orcamento_Em_Aberto {
-    [*] --> Orcamento_Aguardando_Aprovacao
-    Orcamento_Aguardando_Aprovacao --> Orcamento_Aprovado : Cliente aprovou
-    Orcamento_Aguardando_Aprovacao --> Orcamento_Renegociacao_Solicitada : Cliente solicitou
-}
+[*] --> Orcamento_Em_Aberto : Orçamento criado
+Orcamento_Em_Aberto --> Orcamento_Aprovado : Cliente aprovou
+Orcamento_Em_Aberto --> Orcamento_Em_Renegociacao : Cliente solicitou
 
-Renegociacao_Solicitada --> Orcamento_Aguardando_Aprovacao : Empresa renegociou
-Renegociacao_Solicitada --> Orcamento_Aprovado : Empresa Aceitou Renegociacao
-Renegociacao_Solicitada --> Orcamento_Cancelado : Empresa recusou Renegociacao
+Orcamento_Em_Renegociacao --> Orcamento_Aprovado : Empresa Aceitou Renegociacao
+Orcamento_Em_Renegociacao --> Orcamento_Cancelado : Cliente recusou
+Orcamento_Em_Renegociacao --> Orcamento_Em_Renegociacao : Empresa contrapropôs
 
-Orcamento_Aprovado --> Orcamento_Cancelado : Cliente cancelou
-Orcamento_Aprovado --> Orcamento_Em_Execucao : Empresa iniciou execucao
-Orcamento_Aguardando_Aprovacao --> Orcamento_Cancelado : Cliente recusou
-Orcamento_Em_Execucao --> Orcamento_Finalizado : Empresa finalizou execucao
+Orcamento_Aprovado --> Orcamento_Finalizado : Empresa finalizou
+Orcamento_Em_Aberto --> Orcamento_Cancelado : Cliente recusou
 
 @enduml
