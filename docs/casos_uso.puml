@@ -25,17 +25,14 @@ package "Cliente" {
 E -> UC1
 UC1 --> UC2
 UC2 --> UC3
-UC3 -> UC5 : <<extend>>
-UC3 -> UC4 : <<extend>>
-UC3 -> UC6 : <<extend>>
+E -> UC4
+E -> UC5
+E -> UC6
 
 C -> UC7
-UC7 -> UC8 : <<extend>>
-UC7 -> UC9 : <<extend>>
-UC7 -> UC10 : <<extend>>
-UC10 -> UC11 : <<include>>
-UC11 -> UC8 : <<extend>>
-UC11 -> UC9 : <<extend>>
+UC7 --> UC8 
+UC7 --> UC9 
+UC7 --> UC10
 
 
 @enduml
