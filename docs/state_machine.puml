@@ -10,11 +10,12 @@ state Orcamento_Em_Aberto {
 }
 
 Renegociacao_Solicitada --> Orcamento_Aguardando_Aprovacao : Empresa renegociou
-Renegociacao_Solicitada --> Orcamento_Finalizado : Empresa Aceitou Renegociacao
-Renegociacao_Solicitada --> Orcamento_Cancelado : Cliente recusou
+Renegociacao_Solicitada --> Orcamento_Aprovado : Empresa Aceitou Renegociacao
+Renegociacao_Solicitada --> Orcamento_Cancelado : Empresa recusou Renegociacao
 
 Orcamento_Aprovado --> Orcamento_Cancelado : Cliente cancelou
-Orcamento_Aprovado --> Orcamento_Em_Execucao : Cliente aprovou
-Orcamento_Em_Execucao --> Orcamento_Finalizado : Execucao Concluida
+Orcamento_Aprovado --> Orcamento_Em_Execucao : Empresa iniciou execucao
+Orcamento_Aguardando_Aprovacao --> Orcamento_Cancelado : Cliente recusou
+Orcamento_Em_Execucao --> Orcamento_Finalizado : Empresa finalizou execucao
 
 @enduml
