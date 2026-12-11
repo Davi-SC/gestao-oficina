@@ -1,7 +1,7 @@
 @startuml er_orcamento
 
 class Empresa {
-    -int id <<PK>>
+    -UUID id <<PK>>
     -string nome
     -string cnpj
     -string email
@@ -11,8 +11,8 @@ class Empresa {
 }
 
 class Cliente {
-    -int id <<PK>>
-    -int id_empresa <<FK>>
+    -UUID id <<PK>>
+    -UUID id_empresa <<FK>>
     -string nome
     -string email
     -string telefone
@@ -20,19 +20,19 @@ class Cliente {
 }
 
 class Modelo_Orcamento {
-    -int id <<PK>>
-    -int id_empresa <<FK>>
+    -UUID id <<PK>>
+    -UUID id_empresa <<FK>>
     -string nome
     -string estrutura
     -string texto_padrao
-    -bool permite_renegociacao
+    -bool publico
 }
 
 class Orcamento {
-    -int id <<PK>>
-    -int id_empresa <<FK>>
-    -int id_cliente <<FK>>
-    -int id_modelo_orcamento <<FK>>
+    -UUID id <<PK>>
+    -UUID id_empresa <<FK>>
+    -UUID id_cliente <<FK>>
+    -UUID id_modelo_orcamento <<FK>>
     -Date data
     -string ativo_descricao
     -string status_orcamento
@@ -42,8 +42,8 @@ class Orcamento {
 }
 
 class Item_Orcamento {
-    -int id <<PK>>
-    -int id_orcamento <<FK>>
+    -UUID id <<PK>>
+    -UUID id_orcamento <<FK>>
     -string descricao
     -string observacao
     -int quantidade
@@ -51,17 +51,17 @@ class Item_Orcamento {
 }
 
 class Renegociacao {
-    -int id <<PK>>
-    -int id_orcamento <<FK>>
-    -int id_cliente <<FK>>
+    -UUID id <<PK>>
+    -UUID id_orcamento <<FK>>
+    -UUID id_cliente <<FK>>
     -Date data
     -string descricao
     -string observacao
 }
 
 class Historico_Orcamento {
-    -int id <<PK>>
-    -int id_orcamento <<FK>>
+    -UUID id <<PK>>
+    -UUID id_orcamento <<FK>>
     -Date data
     -string tipo_evento
     -string descricao

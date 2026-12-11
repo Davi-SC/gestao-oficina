@@ -1,6 +1,7 @@
 # Backlog do MVP — Gestão de Oficina (Orçamentos e Negociações)
 
 Este backlog consolida os requisitos de negócio, modelo de dados, máquina de estados e arquitetura definidos em:
+
 - [requisitos.md](./requisitos.md)
 - [estrutura.md](./estrutura.md)
 - [er_diagram.puml](./er_diagram.puml)
@@ -10,6 +11,7 @@ Este backlog consolida os requisitos de negócio, modelo de dados, máquina de e
 ---
 
 ## Legenda de Prioridade
+
 - **P0 (Crítico)**: Base obrigatória para o MVP funcionar de ponta a ponta.
 - **P1 (Alto)**: Essencial para completar a proposta de valor do MVP (renegociação, histórico, notificações).
 - **P2 (Médio)**: Qualidade, automação de entrega e acabamento para produção.
@@ -185,16 +187,17 @@ Este backlog consolida os requisitos de negócio, modelo de dados, máquina de e
 
 ## Sugestão de Ordem de Execução (Sprints do MVP)
 
-| Sprint | Foco | Itens |
-| :--- | :--- | :--- |
-| **Sprint 1** | Fundação + Auth + Cadastros Base | BK-01, BK-02, BK-03, BK-04, BK-05, BK-06 |
-| **Sprint 2** | Modelos + Criação de Orçamentos + Link Público | BK-07, BK-08, BK-09, BK-10, BK-12 |
-| **Sprint 3** | Máquina de Estados + Renegociação + Histórico | BK-11, BK-13, BK-14, BK-15, BK-16 |
-| **Sprint 4** | Notificações + Testes + CI/CD + Deploy VPS | BK-17, BK-19, BK-20, BK-21 (+ BK-18 se houver folga) |
+| Sprint       | Foco                                           | Itens                                                |
+| :----------- | :--------------------------------------------- | :--------------------------------------------------- |
+| **Sprint 1** | Fundação + Auth + Cadastros Base               | BK-01, BK-02, BK-03, BK-04, BK-05, BK-06             |
+| **Sprint 2** | Modelos + Criação de Orçamentos + Link Público | BK-07, BK-08, BK-09, BK-10, BK-12                    |
+| **Sprint 3** | Máquina de Estados + Renegociação + Histórico  | BK-11, BK-13, BK-14, BK-15, BK-16                    |
+| **Sprint 4** | Notificações + Testes + CI/CD + Deploy VPS     | BK-17, BK-19, BK-20, BK-21 (+ BK-18 se houver folga) |
 
 ---
 
 ## Fora do Escopo do MVP (Backlog Futuro)
+
 - Integração de notificações via WhatsApp / SMS.
 - Geração de PDF estilizado para download/impressão do orçamento.
 - Controle financeiro, faturamento, emissão de NF-e ou pagamentos online.
