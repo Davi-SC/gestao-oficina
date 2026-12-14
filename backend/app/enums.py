@@ -17,3 +17,17 @@ class TipoEvento(StrEnum):
     CONTRAPROPOSTA = "contraproposta"
     CANCELADO = "cancelado"
     FINALIZADO = "finalizado"
+
+
+class CategoriaModelo(StrEnum):
+    MECANICA = "mecanica"
+    FUNILARIA = "funilaria"
+    PINTURA = "pintura"
+    ELETRICA = "eletrica"
+    REVISAO = "revisao"
+    OUTROS = "outros"
+
+
+class AutorRenegociacao(StrEnum):
+    CLIENTE = "cliente"
+    EMPRESA = "empresa"
