@@ -10,7 +10,7 @@ from pydantic import (
     SecretStr,
 )
 from pydantic_extra_types.phone_numbers import PhoneNumber, PhoneNumberValidator
-from app.enums import StatusOrcamento, TipoEvento
+from app.enums import AutorRenegociacao, CategoriaModelo, StatusOrcamento, TipoEvento
 from app.validators import CNPJ
 
 TelefoneBR = Annotated[
@@ -62,6 +62,7 @@ class EmpresaRead(ReadSchema):
     email: EmailStr
     telefone: str
     endereco: str | None
+    ativa: bool
     created_at: AwareDatetime
     updated_at: AwareDatetime
 
@@ -93,6 +94,7 @@ class ClienteRead(ReadSchema):
 # ---------- Modelo de orçamento ----------
 class ModeloOrcamentoCreate(InputSchema):
     nome: Nome
+    categoria: CategoriaModelo
     estrutura: str
     texto_padrao: str
     publico: bool = False
@@ -100,6 +102,7 @@ class ModeloOrcamentoCreate(InputSchema):
 
 class ModeloOrcamentoUpdate(InputSchema):
     nome: Nome | None = None
+    categoria: CategoriaModelo | None = None
     estrutura: str | None = None
     texto_padrao: str | None = None
     publico: bool | None = None
@@ -108,6 +111,7 @@ class ModeloOrcamentoUpdate(InputSchema):
 class ModeloOrcamentoRead(ReadSchema):
     empresa_id: UUID | None
     nome: str
+    categoria: CategoriaModelo
     estrutura: str
     texto_padrao: str
     publico: bool
@@ -117,13 +121,15 @@ class ModeloOrcamentoRead(ReadSchema):
 
 # ---------- Item de orçamento ----------
 class ItemOrcamentoCreate(InputSchema):
-    descricao: Texto
+    nome: Nome
+    descricao: Texto | None = None
     observacao: Texto | None = None
     quantidade: int = Field(gt=0)
     valor_unitario_cents: int = Field(ge=0)
 
 
 class ItemOrcamentoUpdate(InputSchema):
+    nome: Nome | None = None
     descricao: Texto | None = None
     observacao: Texto | None = None
     quantidade: int | None = Field(default=None, gt=0)
@@ -132,7 +138,8 @@ class ItemOrcamentoUpdate(InputSchema):
 
 class ItemOrcamentoRead(ReadSchema):
     orcamento_id: UUID
-    descricao: str
+    nome: str
+    descricao: str | None
     observacao: str | None
     quantidade: int
     valor_unitario_cents: int
@@ -144,12 +151,14 @@ class OrcamentoCreate(InputSchema):
     modelo_orcamento_id: UUID | None = None
     ativo_descricao: Texto
     permite_renegociacao: bool = False
+    desconto_cents: int = Field(default=0, ge=0)
     itens: list[ItemOrcamentoCreate] = Field(min_length=1)
 
 
 class OrcamentoUpdate(InputSchema):
     ativo_descricao: Texto | None = None
     permite_renegociacao: bool | None = None
+    desconto_cents: int | None = Field(default=None, ge=0)
 
 
 class OrcamentoRead(ReadSchema):
@@ -160,6 +169,7 @@ class OrcamentoRead(ReadSchema):
     ativo_descricao: str
     status_orcamento: StatusOrcamento
     valor_total_cents: int
+    desconto_cents: int
     permite_renegociacao: bool
     token_acesso: str
     itens: list[ItemOrcamentoRead] = []
@@ -170,14 +180,17 @@ class OrcamentoRead(ReadSchema):
 # ---------- Renegociação (registro imutável: sem Update) ----------
 class RenegociacaoCreate(InputSchema):
     descricao: Texto
-    observacao: Texto | None = None
+    justificativa: Texto | None = None
+    valor_proposto_cents: int | None = Field(default=None, ge=0)
+
 
 class RenegociacaoRead(ReadSchema):
     orcamento_id: UUID
-    cliente_id: UUID
+    autor: AutorRenegociacao
     data: date
     descricao: str
-    observacao: str | None
+    justificativa: str | None
+    valor_proposto_cents: int | None
     created_at: AwareDatetime
 
 
