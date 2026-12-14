@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date
 from typing import Annotated, Any
 from uuid import UUID
 from pydantic import (
@@ -36,7 +36,7 @@ class ReadSchema(BaseModel):
     """Saída da API: permite construir a partir de objetos SQLAlchemy."""
     model_config = ConfigDict(from_attributes=True)
 
-    uid: UUID
+    id: UUID
 
 
 # ---------- Empresa ----------
@@ -45,7 +45,7 @@ class EmpresaCreate(InputSchema):
     cnpj: CNPJ
     email: EmailStr
     telefone: TelefoneBR
-    endereco: Texto
+    endereco: Texto | None = None
     senha: SecretStr = Field(min_length=8, max_length=128)
 
 
@@ -61,7 +61,7 @@ class EmpresaRead(ReadSchema):
     cnpj: str
     email: EmailStr
     telefone: str
-    endereco: str
+    endereco: str | None
     created_at: AwareDatetime
     updated_at: AwareDatetime
 
@@ -81,7 +81,7 @@ class ClienteUpdate(InputSchema):
 
 
 class ClienteRead(ReadSchema):
-    uid_empresa: UUID
+    empresa_id: UUID
     nome: str
     telefone: str
     email: EmailStr | None
@@ -106,7 +106,7 @@ class ModeloOrcamentoUpdate(InputSchema):
 
 
 class ModeloOrcamentoRead(ReadSchema):
-    uid_empresa: UUID
+    empresa_id: UUID | None
     nome: str
     estrutura: str
     texto_padrao: str
@@ -131,7 +131,7 @@ class ItemOrcamentoUpdate(InputSchema):
 
 
 class ItemOrcamentoRead(ReadSchema):
-    uid_orcamento: UUID
+    orcamento_id: UUID
     descricao: str
     observacao: str | None
     quantidade: int
@@ -140,8 +140,8 @@ class ItemOrcamentoRead(ReadSchema):
 
 # ---------- Orçamento ----------
 class OrcamentoCreate(InputSchema):
-    uid_cliente: UUID
-    uid_modelo_orcamento: UUID
+    cliente_id: UUID
+    modelo_orcamento_id: UUID | None = None
     ativo_descricao: Texto
     permite_renegociacao: bool = False
     itens: list[ItemOrcamentoCreate] = Field(min_length=1)
@@ -153,9 +153,9 @@ class OrcamentoUpdate(InputSchema):
 
 
 class OrcamentoRead(ReadSchema):
-    uid_cliente: UUID
-    uid_empresa: UUID
-    uid_modelo_orcamento: UUID
+    cliente_id: UUID
+    empresa_id: UUID
+    modelo_orcamento_id: UUID | None
     data: date
     ativo_descricao: str
     status_orcamento: StatusOrcamento
@@ -173,8 +173,8 @@ class RenegociacaoCreate(InputSchema):
     observacao: Texto | None = None
 
 class RenegociacaoRead(ReadSchema):
-    uid_orcamento: UUID
-    uid_cliente: UUID
+    orcamento_id: UUID
+    cliente_id: UUID
     data: date
     descricao: str
     observacao: str | None
@@ -183,7 +183,7 @@ class RenegociacaoRead(ReadSchema):
 
 # ---------- Histórico (criado só pelo sistema: apenas Read) ----------
 class HistoricoOrcamentoRead(ReadSchema):
-    uid_orcamento: UUID
+    orcamento_id: UUID
     data: date
     tipo_evento: TipoEvento
     descricao: str
