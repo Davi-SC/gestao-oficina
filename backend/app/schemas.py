@@ -39,6 +39,12 @@ class ReadSchema(BaseModel):
     id: UUID
 
 
+# ---------- Auth ----------
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+
 # ---------- Empresa ----------
 class EmpresaCreate(InputSchema):
     nome: Nome
@@ -176,6 +182,15 @@ class OrcamentoRead(ReadSchema):
     created_at: AwareDatetime
     updated_at: AwareDatetime
 
+
+class OrcamentoPublicoRead(ReadSchema):
+    data: date
+    ativo_descricao: str | None
+    status_orcamento: StatusOrcamento
+    valor_total_cents: int
+    desconto_cents: int
+    permite_renegociacao: bool
+    itens: list[ItemOrcamentoRead] = []
 
 # ---------- Renegociação (registro imutável: sem Update) ----------
 class RenegociacaoCreate(InputSchema):
