@@ -12,9 +12,11 @@ dependencies = [
     "fastapi[standard]>=0.166.0",
     "phonenumbers>=9.0.45",
     "psycopg[binary]>=3.3.10",
+    "pwdlib[argon2]>=0.4.2",
     "pydantic-extra-types>=2.11.1",
     "pydantic-settings>=2.16.4",
     "pydantic[email]>=2.14.4",
+    "pyjwt>=2.15.1",
     "sqlalchemy>=2.1.10",
 ]
 

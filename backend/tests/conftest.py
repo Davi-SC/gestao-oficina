@@ -14,16 +14,17 @@ TEST_DATABASE_URL = os.getenv(
 
 # Garante que settings carregue mesmo em ambientes sem .env (ex.: CI)
 os.environ.setdefault("DATABASE_URL", TEST_DATABASE_URL)
+os.environ.setdefault("SECRET_KEY", "test-secret-key-with-at-least-32-bytes-for-hs256")
 
 from app.core.database import get_session  # noqa: E402
-from app.core.dependencies import get_current_empresa  # noqa: E402
+from app.core.security import create_access_token, hash_password  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import Base, Empresa  # noqa: E402
 
 
 @pytest.fixture
 def client() -> TestClient:
-    """Cliente HTTP sem overrides (usado em testes unitários e de autenticação)."""
+    """Cliente HTTP sem overrides (usado em testes unitários)."""
     return TestClient(app)
 
 
@@ -59,11 +60,25 @@ def db_session(db_engine: Engine) -> Iterator[Session]:
 
 
 @pytest.fixture
+def api_client(db_session: Session) -> Iterator[TestClient]:
+    """TestClient conectado à sessão de teste, SEM mascarar autenticação (JWT real)."""
+
+    def _override_session() -> Iterator[Session]:
+        yield db_session
+
+    app.dependency_overrides[get_session] = _override_session
+    try:
+        yield TestClient(app)
+    finally:
+        app.dependency_overrides.clear()
+
+
+@pytest.fixture
 def empresa_factory(db_session: Session) -> Callable[..., Empresa]:
-    """Cria e persiste uma Empresa válida para testes multi-tenant."""
+    """Cria e persiste uma Empresa com senha real em hash Argon2."""
     contador = 0
 
-    def _criar(**overrides) -> Empresa:
+    def _criar(*, senha: str = "senha_segura_123", **overrides) -> Empresa:
         nonlocal contador
         contador += 1
         dados = {
@@ -73,7 +88,7 @@ def empresa_factory(db_session: Session) -> Callable[..., Empresa]:
             "cnpj": f"{contador:014d}",
             "telefone": "+5511999998888",
             "endereco": "Rua Teste, 100",
-            "senha_hash": "hash-fake-teste",
+            "senha_hash": hash_password(senha),
             "ativa": True,
         }
         dados.update(overrides)
@@ -87,16 +102,11 @@ def empresa_factory(db_session: Session) -> Callable[..., Empresa]:
 
 
 @pytest.fixture
-def auth_client_factory(db_session: Session) -> Iterator[Callable[[Empresa], TestClient]]:
-    """Retorna um TestClient autenticado como a empresa informada, limpando overrides ao final."""
+def auth_headers_factory() -> Callable[[Empresa], dict[str, str]]:
+    """Gera o header Authorization com JWT real assinado para a empresa informada."""
 
-    def _criar(empresa: Empresa) -> TestClient:
-        def _override_session() -> Iterator[Session]:
-            yield db_session
+    def _headers(empresa: Empresa) -> dict[str, str]:
+        token = create_access_token(empresa.id)
+        return {"Authorization": f"Bearer {token}"}
 
-        app.dependency_overrides[get_session] = _override_session
-        app.dependency_overrides[get_current_empresa] = lambda: empresa
-        return TestClient(app)
-
-    yield _criar
-    app.dependency_overrides.clear()
+    return _headers

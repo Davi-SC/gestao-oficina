@@ -1,21 +1,30 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends
 
-from app.schemas import EmpresaCreate, EmpresaRead, EmpresaUpdate
+from app.core.dependencies import (
+    CurrentEmpresa,
+    EmpresaServiceDep,
+    get_current_user,
+)
+from app.schemas import EmpresaRead, EmpresaUpdate
 
-router = APIRouter(prefix="/empresas", tags=["Empresas"])
+router = APIRouter(
+    prefix="/empresas",
+    tags=["Empresas"],
+    dependencies=[Depends(get_current_user)],
+)
 
-
-@router.post("", response_model=EmpresaRead, status_code=status.HTTP_201_CREATED)
-def create_empresa(dados: EmpresaCreate):
-    """Cadastro de nova empresa (rota pública)."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Não implementado")
 
 @router.get("/me", response_model=EmpresaRead)
-def read_empresa_me():
+def read_empresa_me(empresa: CurrentEmpresa):
     """Retorna os dados da empresa autenticada."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Não implementado")
+    return empresa
+
 
 @router.patch("/me", response_model=EmpresaRead)
-def update_empresa_me(dados: EmpresaUpdate):
+def update_empresa_me(
+    dados: EmpresaUpdate,
+    empresa: CurrentEmpresa,
+    service: EmpresaServiceDep,
+):
     """Atualiza parcialmente os dados da empresa autenticada."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Não implementado")
+    return service.atualizar(empresa, dados)
