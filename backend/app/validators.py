@@ -9,7 +9,7 @@ _PESOS_2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
 
 def _digito(base: str, pesos: list[int]) -> str:
     # CNPJ alfanumérico: valor do caractere = ord(c) - 48 ('0'-'9' -> 0-9, 'A'-'Z' -> 17-42)
-    soma = sum((ord(c) - 48) * p for c, p in zip(base, pesos))
+    soma = sum((ord(c) - 48) * p for c, p in zip(base, pesos, strict=True))
     resto = soma % 11
     return "0" if resto < 2 else str(11 - resto)
 

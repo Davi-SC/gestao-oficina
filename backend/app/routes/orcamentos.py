@@ -45,7 +45,11 @@ def update_orcamento(orcamento_id: UUID, dados: OrcamentoUpdate):
 
 
 # ---------- Itens do orçamento ----------
-@router.post("/{orcamento_id}/itens", response_model=ItemOrcamentoRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/{orcamento_id}/itens",
+    response_model=ItemOrcamentoRead,
+    status_code=status.HTTP_201_CREATED,
+)
 def add_item_orcamento(orcamento_id: UUID, dados: ItemOrcamentoCreate):
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Não implementado")
 
@@ -61,7 +65,11 @@ def delete_item_orcamento(orcamento_id: UUID, item_id: UUID):
 
 
 # ---------- Ações / Máquina de estados ----------
-@router.post("/{orcamento_id}/renegociacoes", response_model=RenegociacaoRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/{orcamento_id}/renegociacoes",
+    response_model=RenegociacaoRead,
+    status_code=status.HTTP_201_CREATED,
+)
 def create_contraproposta_empresa(orcamento_id: UUID, dados: RenegociacaoCreate):
     """Empresa registra uma contraproposta (autor=empresa)."""
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Não implementado")

@@ -23,7 +23,11 @@ def recusar_orcamento_publico(token: str):
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Não implementado")
 
 
-@router.post("/{token}/renegociacoes", response_model=RenegociacaoRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/{token}/renegociacoes",
+    response_model=RenegociacaoRead,
+    status_code=status.HTTP_201_CREATED,
+)
 def solicitar_renegociacao_publica(token: str, dados: RenegociacaoCreate):
     """Cliente solicita renegociação/questionamento (autor=cliente, se permitido)."""
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Não implementado")

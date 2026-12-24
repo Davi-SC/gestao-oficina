@@ -1,6 +1,7 @@
 from datetime import date
 from typing import Annotated, Any
 from uuid import UUID
+
 from pydantic import (
     AwareDatetime,
     BaseModel,
@@ -10,6 +11,7 @@ from pydantic import (
     SecretStr,
 )
 from pydantic_extra_types.phone_numbers import PhoneNumber, PhoneNumberValidator
+
 from app.enums import AutorRenegociacao, CategoriaModelo, StatusOrcamento, TipoEvento
 from app.validators import CNPJ
 
