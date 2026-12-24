@@ -12,8 +12,9 @@ from sqlalchemy import (
     Text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.sql import expression
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.sql import expression
+
 from app.enums import AutorRenegociacao, CategoriaModelo, StatusOrcamento, TipoEvento
 from app.models.base import (
     Base,
