@@ -12,6 +12,7 @@ from app.repositories.empresa_repository import EmpresaRepository
 from app.services.auth_service import AuthService
 from app.services.cliente_service import ClienteService
 from app.services.empresa_service import EmpresaService
+from app.services.modelo_orcamento_service import ModeloOrcamentoService
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
 
@@ -52,8 +53,17 @@ def get_cliente_service(
     return ClienteService(session)
 
 
+def get_modelo_orcamento_service(
+    session: Annotated[Session, Depends(get_session)],
+) -> ModeloOrcamentoService:
+    return ModeloOrcamentoService(session)
+
+
 CurrentUser = Annotated[Empresa, Depends(get_current_user)]
 CurrentEmpresa = CurrentUser
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 EmpresaServiceDep = Annotated[EmpresaService, Depends(get_empresa_service)]
 ClienteServiceDep = Annotated[ClienteService, Depends(get_cliente_service)]
+ModeloOrcamentoServiceDep = Annotated[
+    ModeloOrcamentoService, Depends(get_modelo_orcamento_service)
+]
