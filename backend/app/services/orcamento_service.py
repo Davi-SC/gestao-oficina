@@ -2,13 +2,13 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
-from app.enums import StatusOrcamento, TipoEvento
+from app.enums import AutorRenegociacao, StatusOrcamento, TipoEvento
 from app.exceptions import (
     NaoEncontradoError,
     OperacaoNaoPermitidaError,
     TransicaoInvalidaError,
 )
-from app.models import HistoricoOrcamento, ItemOrcamento, Orcamento
+from app.models import HistoricoOrcamento, ItemOrcamento, Orcamento, Renegociacao
 from app.repositories.cliente_repository import ClienteRepository
 from app.repositories.modelo_orcamento_repository import ModeloOrcamentoRepository
 from app.repositories.orcamento_repository import OrcamentoRepository
@@ -18,6 +18,7 @@ from app.schemas import (
     OrcamentoCreate,
     OrcamentoRead,
     OrcamentoUpdate,
+    RenegociacaoCreate,
 )
 from app.services.orcamento_state import validar_editavel, validar_transicao
 
@@ -245,3 +246,90 @@ class OrcamentoService:
     ) -> list[HistoricoOrcamento]:
         self.obter(empresa_id, orcamento_id)
         return self.repo.list_historico(orcamento_id)
+
+    # ---------- Renegociações (área autenticada da empresa) ----------
+    def criar_contraproposta_empresa(
+        self,
+        empresa_id: UUID,
+        orcamento_id: UUID,
+        dados: RenegociacaoCreate,
+    ) -> Renegociacao:
+        orcamento = self.obter(empresa_id, orcamento_id)
+        if orcamento.status_orcamento != StatusOrcamento.EM_RENEGOCIACAO:
+            raise TransicaoInvalidaError(
+                "Só é possível enviar contraproposta quando o orçamento está em renegociação."
+            )
+
+        validar_transicao(orcamento.status_orcamento, StatusOrcamento.EM_RENEGOCIACAO)
+        renegociacao = Renegociacao(
+            orcamento_id=orcamento.id,
+            autor=AutorRenegociacao.EMPRESA,
+            **dados.model_dump(),
+        )
+        self.repo.add_renegociacao(renegociacao)
+        self._registrar_historico(
+            orcamento, TipoEvento.CONTRAPROPOSTA, "Empresa enviou contraproposta."
+        )
+        self.session.commit()
+        return renegociacao
+
+    def listar_renegociacoes(
+        self, empresa_id: UUID, orcamento_id: UUID
+    ) -> list[Renegociacao]:
+        self.obter(empresa_id, orcamento_id)
+        return self.repo.list_renegociacoes(orcamento_id)
+
+    # ---------- Área pública do cliente (por token_acesso) ----------
+    def obter_por_token(self, token: str) -> Orcamento:
+        orcamento = self.repo.get_by_token(token)
+        if orcamento is None:
+            raise NaoEncontradoError("Orçamento não encontrado.")
+        return orcamento
+
+    def aprovar_por_token(self, token: str) -> Orcamento:
+        orcamento = self.obter_por_token(token)
+        validar_transicao(orcamento.status_orcamento, StatusOrcamento.APROVADO)
+        orcamento.status_orcamento = StatusOrcamento.APROVADO
+        self.session.flush()
+        self._registrar_historico(
+            orcamento, TipoEvento.APROVADO, "Orçamento aprovado pelo cliente."
+        )
+        self.session.commit()
+        return orcamento
+
+    def recusar_por_token(self, token: str) -> Orcamento:
+        orcamento = self.obter_por_token(token)
+        validar_transicao(orcamento.status_orcamento, StatusOrcamento.CANCELADO)
+        orcamento.status_orcamento = StatusOrcamento.CANCELADO
+        self.session.flush()
+        self._registrar_historico(
+            orcamento, TipoEvento.CANCELADO, "Orçamento recusado pelo cliente."
+        )
+        self.session.commit()
+        return orcamento
+
+    def solicitar_renegociacao_por_token(
+        self, token: str, dados: RenegociacaoCreate
+    ) -> Renegociacao:
+        orcamento = self.obter_por_token(token)
+        if not orcamento.permite_renegociacao:
+            raise OperacaoNaoPermitidaError(
+                "Este orçamento não permite renegociação."
+            )
+
+        validar_transicao(orcamento.status_orcamento, StatusOrcamento.EM_RENEGOCIACAO)
+        orcamento.status_orcamento = StatusOrcamento.EM_RENEGOCIACAO
+        renegociacao = Renegociacao(
+            orcamento_id=orcamento.id,
+            autor=AutorRenegociacao.CLIENTE,
+            **dados.model_dump(),
+        )
+        self.repo.add_renegociacao(renegociacao)
+        self.session.flush()
+        self._registrar_historico(
+            orcamento,
+            TipoEvento.RENEGOCIACAO_SOLICITADA,
+            "Cliente solicitou renegociação.",
+        )
+        self.session.commit()
+        return renegociacao

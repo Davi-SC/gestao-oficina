@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Query, status
 
 from app.core.dependencies import (
     CurrentEmpresa,
@@ -116,9 +116,14 @@ def delete_item_orcamento(
     response_model=RenegociacaoRead,
     status_code=status.HTTP_201_CREATED,
 )
-def create_contraproposta_empresa(orcamento_id: UUID, dados: RenegociacaoCreate):
+def create_contraproposta_empresa(
+    orcamento_id: UUID,
+    dados: RenegociacaoCreate,
+    empresa: CurrentEmpresa,
+    service: OrcamentoServiceDep,
+):
     """Empresa registra uma contraproposta (autor=empresa)."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Não implementado")
+    return service.criar_contraproposta_empresa(empresa.id, orcamento_id, dados)
 
 
 @router.post("/{orcamento_id}/aceitar-renegociacao", response_model=OrcamentoRead)
@@ -153,8 +158,12 @@ def cancelar_orcamento(
 
 # ---------- Consultas de histórico e negociações ----------
 @router.get("/{orcamento_id}/renegociacoes", response_model=list[RenegociacaoRead])
-def list_renegociacoes(orcamento_id: UUID):
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Não implementado")
+def list_renegociacoes(
+    orcamento_id: UUID,
+    empresa: CurrentEmpresa,
+    service: OrcamentoServiceDep,
+):
+    return service.listar_renegociacoes(empresa.id, orcamento_id)
 
 
 @router.get("/{orcamento_id}/historico", response_model=list[HistoricoOrcamentoRead])

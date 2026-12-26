@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.enums import StatusOrcamento
-from app.models import HistoricoOrcamento, ItemOrcamento, Orcamento, Renegociacao
+from app.models import HistoricoOrcamento, Orcamento, Renegociacao
 
 
 class OrcamentoRepository:
@@ -61,15 +61,6 @@ class OrcamentoRepository:
             stmt = stmt.where(Orcamento.cliente_id == cliente_id)
         stmt = stmt.order_by(Orcamento.created_at.desc()).limit(limit).offset(offset)
         return list(self.session.scalars(stmt).all())
-
-    def add_item(self, item: ItemOrcamento) -> ItemOrcamento:
-        self.session.add(item)
-        self.session.flush()
-        return item
-
-    def delete_item(self, item: ItemOrcamento) -> None:
-        self.session.delete(item)
-        self.session.flush()
 
     def add_historico(self, historico: HistoricoOrcamento) -> HistoricoOrcamento:
         self.session.add(historico)
